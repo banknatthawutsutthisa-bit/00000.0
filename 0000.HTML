@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>iDepot | Yard Management</title>
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --primary: #c9701a;
+    --primary-light: #f2a03d;
+    --primary-dark: #a8551a;
+    --primary-soft: #fdf3e2;
+    --primary-border: #e6d6bd;
+    --primary-tint: #fffaf1;
+    --shadow-sm: 0 1px 2px rgba(30,20,10,0.04), 0 2px 6px rgba(30,20,10,0.04);
+    --shadow-md: 0 2px 6px rgba(30,20,10,0.05), 0 10px 24px rgba(30,20,10,0.07);
+    --shadow-lg: 0 4px 12px rgba(30,20,10,0.06), 0 18px 40px rgba(30,20,10,0.09);
+    --shadow-glow: 0 10px 24px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+  html[data-theme="ocean"] {
+    --primary: #1a6fa8;
+    --primary-light: #3ea3e0;
+    --primary-dark: #0f4d78;
+    --primary-soft: #e9f4fb;
+    --primary-border: #c8e0ef;
+    --primary-tint: #f4faff;
+  }
+  html[data-theme="forest"] {
+    --primary: #1f7a4d;
+    --primary-light: #4cae7f;
+    --primary-dark: #145436;
+    --primary-soft: #eaf6ee;
+    --primary-border: #c9e6d4;
+    --primary-tint: #f5fbf7;
+  }
+  html[data-theme="sunset"] {
+    --primary: #c0335f;
+    --primary-light: #e8698f;
+    --primary-dark: #8f1f45;
+    --primary-soft: #fdedf1;
+    --primary-border: #f2c9d6;
+    --primary-tint: #fff6f8;
+  }
+  html[data-theme="vivid"] {
+    --primary: #e6007e;
+    --primary-light: #00d9c0;
+    --primary-dark: #a3005a;
+    --primary-soft: #fef0f8;
+    --primary-border: #ffc9e8;
+    --primary-tint: #fff5fb;
+  }
+  html[data-theme="citrus"] {
+    --primary: #ff7a00;
+    --primary-light: #ffd400;
+    --primary-dark: #c25400;
+    --primary-soft: #fff6e0;
+    --primary-border: #ffe1a8;
+    --primary-tint: #fffaef;
+  }
+  html[data-theme="grape"] {
+    --primary: #7b2ff7;
+    --primary-light: #f727ff;
+    --primary-dark: #5417ad;
+    --primary-soft: #f5ecff;
+    --primary-border: #e0c7ff;
+    --primary-tint: #faf5ff;
+  }
+  html[data-theme="lime"] {
+    --primary: #2fb84c;
+    --primary-light: #d4ff3d;
+    --primary-dark: #1c7d31;
+    --primary-soft: #eefcea;
+    --primary-border: #c9f2b9;
+    --primary-tint: #f6fff2;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Sarabun", sans-serif;
+    background:
+      radial-gradient(ellipse 600px 400px at 100% 0%, color-mix(in srgb, var(--primary-light) 12%, transparent), transparent 60%),
+      radial-gradient(ellipse 500px 400px at 0% 100%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 60%),
+      var(--primary-soft);
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding-bottom: 40px;
+    transition: background 0.3s ease;
+    position: relative;
+  }
+  .bg-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(6px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    transition: background 0.3s ease;
+  }
+  .blob-1 {
+    width: 340px;
+    height: 340px;
+    top: -80px;
+    left: -100px;
+    background: radial-gradient(circle, var(--primary-light), transparent 70%);
+    animation: blob-float-1 16s ease-in-out infinite;
+  }
+  .blob-2 {
+    width: 260px;
+    height: 260px;
+    bottom: -60px;
+    right: -80px;
+    background: radial-gradient(circle, var(--primary), transparent 70%);
+    animation: blob-float-2 20s ease-in-out infinite;
+  }
+  .blob-3 {
+    width: 180px;
+    height: 180px;
+    top: 45%;
+    right: 10%;
+    background: radial-gradient(circle, var(--primary-light), transparent 70%);
+    animation: blob-float-3 13s ease-in-out infinite;
+  }
+  @keyframes blob-float-1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, 60px) scale(1.08); }
+    66% { transform: translate(-20px, 30px) scale(0.95); }
+  }
+  @keyframes blob-float-2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-50px, -40px) scale(1.1); }
+  }
+  @keyframes blob-float-3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-30px, 50px) scale(1.15); }
+  }
+  .tabs, .home-menu, .container, .app-screens {
+    position: relative;
+    z-index: 1;
+  }
+  .header {
+    position: relative;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    padding: 24px 22px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transition: background 0.3s ease;
+    border-radius: 0 0 28px 28px;
+    box-shadow: var(--shadow-lg);
+  }
+  .header-decor {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .header-decor::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+    top: -120px;
+    right: -60px;
+  }
+  .header .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .header .icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255,255,255,0.45);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    animation: spin-in 0.6s ease;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  }
+  @keyframes spin-in {
+    from { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+    to { transform: rotate(0) scale(1); opacity: 1; }
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+  }
+  .header-actions {
+    position: relative;
+    z-index: 1;
+  }
+  .user-badge {
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.16);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .theme-bar {
+    max-width: 520px;
+    margin: -16px auto 0;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+  }
+  .theme-picker-wrap {
+    position: relative;
+  }
+  .theme-toggle-btn {
+    background: #fff;
+    border: 1.5px solid var(--primary-border);
+    color: var(--primary-dark);
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .theme-toggle-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .theme-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.18);
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: max-height 0.28s ease, opacity 0.2s ease, padding 0.28s ease;
+    z-index: 10;
+    width: 220px;
+  }
+  .theme-panel.open {
+    max-height: 300px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .theme-panel-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 4px;
+    border-radius: 12px;
+    transition: background 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .theme-panel-item:hover { background: var(--primary-soft); }
+  .theme-panel-item:active { transform: scale(0.94); }
+  .theme-panel-item span {
+    font-size: 9.5px;
+    color: #8a7a62;
+    font-weight: 700;
+  }
+  .theme-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.08);
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .theme-dot:hover { transform: scale(1.12); }
+  .theme-dot.active { border-color: var(--primary-dark); transform: scale(1.15); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+  .theme-dot[data-theme="amber"] { background: linear-gradient(135deg,#c9701a,#f2a03d); }
+  .theme-dot[data-theme="ocean"] { background: linear-gradient(135deg,#1a6fa8,#3ea3e0); }
+  .theme-dot[data-theme="forest"] { background: linear-gradient(135deg,#1f7a4d,#4cae7f); }
+  .theme-dot[data-theme="sunset"] { background: linear-gradient(135deg,#c0335f,#e8698f); }
+  .theme-dot[data-theme="vivid"] { background: linear-gradient(135deg,#e6007e,#00d9c0); }
+  .theme-dot[data-theme="citrus"] { background: linear-gradient(135deg,#ff7a00,#ffd400); }
+  .theme-dot[data-theme="grape"] { background: linear-gradient(135deg,#7b2ff7,#f727ff); }
+  .theme-dot[data-theme="lime"] { background: linear-gradient(135deg,#2fb84c,#d4ff3d); }
+
+  .tabs {
+    max-width: 520px;
+    margin: 18px auto 0;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--shadow-md);
+    padding: 8px;
+    display: flex;
+    gap: 6px;
+    position: relative;
+    z-index: 2;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 13px 6px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--primary-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .tab .tab-icon { font-size: 16px; }
+  .tab.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+  .tab:not(.active):hover {
+    background: var(--primary-soft);
+  }
+  .tab:active { transform: scale(0.96); }
+
+  .container {
+    max-width: 520px;
+    margin: 16px auto 0;
+    background: #fffdfa;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    padding: 32px 26px 34px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+  }
+  .container::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light), var(--primary));
+    background-size: 200% 100%;
+    animation: shimmer 4s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+  .page-title {
+    color: var(--primary-dark);
+    font-size: 24px;
+    font-weight: 800;
+    text-align: center;
+    margin: 0 0 26px;
+    letter-spacing: 0.5px;
+  }
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  label .required { color: #e0483f; }
+  .field { margin-bottom: 20px; }
+  .live-clock {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .live-clock span {
+    font-family: monospace;
+    letter-spacing: 0.5px;
+  }
+  .row { display: flex; gap: 14px; }
+  .row .field { flex: 1; min-width: 0; }
+
+  input[type="text"],
+  input[type="date"],
+  select {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid var(--primary-border);
+    border-radius: 13px;
+    font-size: 15px;
+    color: #4a3a28;
+    background: #fffdfb;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%23c9701a' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+  input::placeholder { color: #c9b79c; font-family: monospace; }
+
+  .btn {
+    width: 100%;
+    border: none;
+    padding: 15px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: filter 0.15s, transform 0.1s, box-shadow 0.2s;
+    position: relative;
+  }
+  .btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
+  .btn:active { transform: scale(0.97); }
+  .btn-save {
+    background: linear-gradient(135deg, #1f9d63, #17a672);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(23,166,114,0.35);
+    margin-top: 4px;
+  }
+  .btn-search {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(201,112,26,0.3);
+  }
+
+  .status-msg {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 12px;
+    min-height: 18px;
+    color: #1f9d63;
+  }
+
+  .divider { border: none; border-top: 1px solid #f0e3cc; margin: 26px 0 18px; }
+
+  .list-title {
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-size: 14px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .record-card {
+    border: 1.5px solid var(--primary-border);
+    border-left: 4px solid var(--primary);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    background: var(--primary-tint);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.2s;
+    animation: card-in 0.35s ease both;
+  }
+  .record-card:hover {
+    transform: translateY(-2px) translateX(2px);
+    box-shadow: var(--shadow-md);
+  }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .record-card .cn {
+    display: inline-block;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-family: monospace;
+  }
+  .record-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #6b5a44;
+    margin-top: 6px;
+  }
+  .record-row span:first-child { color: var(--primary-dark); font-weight: 600; }
+
+  .empty-note {
+    color: #c9b79c;
+    font-size: 13.5px;
+    text-align: center;
+    padding: 18px 0;
+  }
+
+  .search-hero {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .search-hero-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .search-hero p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #9a8a72;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1.5px solid var(--primary-border);
+    border-radius: 999px;
+    padding: 6px 6px 6px 20px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 22px;
+  }
+  .search-box:focus-within {
+    border-color: var(--primary-light);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+  .search-box .search-icon-prefix { font-size: 16px; opacity: 0.5; }
+  .search-box input {
+    border: none;
+    background: transparent;
+    flex: 1;
+    padding: 10px 4px;
+    font-size: 15px;
+    font-family: monospace;
+    letter-spacing: 1px;
+    color: #4a3a28;
+  }
+  .search-box input:focus { outline: none; box-shadow: none; border: none; }
+  .search-box input::placeholder { color: #c9b79c; }
+  .search-go-btn {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, filter 0.15s;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  .search-go-btn:hover { transform: scale(1.06); filter: brightness(1.05); }
+  .search-go-btn:active { transform: scale(0.94); }
+
+  .results-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .results-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .empty-illustration {
+    text-align: center;
+    padding: 30px 0 10px;
+  }
+  .empty-illustration .emoji {
+    font-size: 40px;
+    opacity: 0.35;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .empty-illustration .empty-note { padding: 0; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fade-slide 0.28s ease; }
+  @keyframes fade-slide {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .btn-export {
+    background: linear-gradient(135deg, #1a5c9e, #2d7dd2);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(26,92,158,0.3);
+    margin-bottom: 16px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    flex: 1;
+    background: linear-gradient(160deg, var(--primary-tint), #fff);
+    border: 1.5px solid var(--primary-border);
+    border-radius: 16px;
+    padding: 16px 10px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s, border-color 0.3s, background 0.3s, box-shadow 0.15s;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .stat-icon { font-size: 17px; margin-bottom: 2px; }
+  .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    transition: color 0.3s;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #8a7a62;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-top: 2px;
+  }
+
+  @keyframes pop-check {
+    0% { transform: scale(0.6); opacity: 0; }
+    50% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  .status-msg.success-pop { animation: pop-check 0.4s ease; }
+
+  /* ---- Login overlay ---- */
+  .login-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% 10%, rgba(242,160,61,0.22), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 85% 90%, rgba(201,112,26,0.16), transparent 60%),
+      linear-gradient(160deg, #fdf3e2, #fbe8c8 55%, #fdf3e2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 999;
+    overflow: hidden;
+  }
+  .login-overlay.hidden { display: none; }
+
+  .yard-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(201,112,26,0.06) 0px,
+      rgba(201,112,26,0.06) 2px,
+      transparent 2px,
+      transparent 46px
+    );
+    pointer-events: none;
+  }
+  .floating-crate {
+    position: absolute;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(242,160,61,0.22), rgba(242,160,61,0.06));
+    border: 1px solid rgba(201,112,26,0.22);
+    filter: blur(0.5px);
+    animation: drift 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .crate-1 { width: 130px; height: 90px; top: 10%; left: 8%; animation-delay: 0s; }
+  .crate-2 { width: 90px; height: 70px; bottom: 14%; right: 10%; animation-delay: 2s; }
+  .crate-3 { width: 60px; height: 46px; top: 62%; left: 14%; animation-delay: 4s; }
+  .crate-4 { width: 100px; height: 60px; top: 18%; right: 14%; animation-delay: 1s; }
+  @keyframes drift {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-14px); }
+  }
+
+  .login-card {
+    position: relative;
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 26px;
+    box-shadow: 0 20px 60px rgba(201,112,26,0.18), inset 0 1px 0 rgba(255,255,255,0.6);
+    padding: 40px 32px 32px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    animation: card-in 0.45s cubic-bezier(.2,.8,.2,1) both;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .login-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 12%; right: 12%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #f2a03d, transparent);
+    border-radius: 2px;
+  }
+  .login-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(242,160,61,0.18);
+    border: 1px solid rgba(201,112,26,0.35);
+    color: #a3550f;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .login-card .icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #f2a03d, #c9701a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 8px 24px rgba(242,160,61,0.4);
+    animation: pulse-glow 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 8px 24px rgba(242,160,61,0.4); }
+    50% { box-shadow: 0 8px 32px rgba(242,160,61,0.65); }
+  }
+  .login-card h2 {
+    margin: 0 0 6px;
+    color: #8f4e12;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .login-card p {
+    margin: 0 0 26px;
+    color: #a68a68;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .passcode-wrap {
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .passcode-wrap .field-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    opacity: 0.55;
+  }
+  .login-card input {
+    width: 100%;
+    text-align: left;
+    padding: 14px 46px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(201,112,26,0.2);
+    background: rgba(255,255,255,0.7);
+    color: #5a4326;
+    font-size: 15px;
+    letter-spacing: 3px;
+    font-family: monospace;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .login-card input::placeholder { color: #c2ac8c; letter-spacing: 1px; }
+  .login-card input:focus {
+    outline: none;
+    border-color: #f2a03d;
+    box-shadow: 0 0 0 4px rgba(242,160,61,0.18);
+  }
+  .toggle-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #b89568;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .toggle-eye:hover { color: #8f4e12; }
+
+  .login-card .btn-search {
+    background: linear-gradient(135deg, #f2a03d, #c9701a);
+    box-shadow: 0 8px 24px rgba(242,160,61,0.35);
+    margin-top: 18px;
+  }
+  .login-error {
+    color: #d63a3a;
+    font-size: 12.5px;
+    min-height: 18px;
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  .login-error.shake { animation: shake-x 0.4s ease; }
+  @keyframes shake-x {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .login-footer {
+    margin-top: 22px;
+    font-size: 11px;
+    color: #c2ac8c;
+    letter-spacing: 0.4px;
+  }
+
+  .home-menu {
+    max-width: 520px;
+    margin: 18px auto 0;
+    padding: 0 4px;
+    display: none;
+  }
+  .home-menu.visible { display: block; animation: fade-slide 0.35s ease; }
+  .home-menu-intro {
+    background: #fff;
+    border-radius: 20px;
+    padding: 22px 22px 20px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .home-menu-eyebrow {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .home-menu-intro h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    color: var(--primary-dark);
+  }
+  .home-menu-intro p {
+    margin: 0;
+    font-size: 13px;
+    color: #8a7a62;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .menu-card {
+    background: #fffdfa;
+    border: 1.5px solid var(--primary-border);
+    border-radius: 18px;
+    padding: 22px 14px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s, box-shadow 0.18s, border-color 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-light);
+  }
+  .menu-card:active { transform: scale(0.97); }
+  .menu-card-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .menu-card-title {
+    font-weight: 800;
+    font-size: 14.5px;
+    color: var(--primary-dark);
+    margin-bottom: 4px;
+  }
+  .menu-card-sub {
+    font-size: 11.5px;
+    color: #9a8a72;
+    line-height: 1.4;
+  }
+
+  .app-screens { display: none; }
+  .app-screens.visible { display: block; animation: fade-slide 0.35s ease; }
+
+  .app-content { display: none; }
+  .app-content.visible { display: block; animation: fade-slide 0.35s ease; }
+  .logout-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255,255,255,0.5);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.15s;
+  }
+  .logout-btn:hover { transform: translateY(-1px); }
+  .header-actions { display: flex; align-items: center; gap: 14px; }
+</style>
+</head>
+<body>
+
+<div class="bg-blob blob-1"></div>
+<div class="bg-blob blob-2"></div>
+<div class="bg-blob blob-3"></div>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="yard-pattern"></div>
+  <div class="floating-crate crate-1"></div>
+  <div class="floating-crate crate-2"></div>
+  <div class="floating-crate crate-3"></div>
+  <div class="floating-crate crate-4"></div>
+
+  <div class="login-card">
+    <div class="login-badge">🔐 AUTHORIZED ACCESS ONLY</div>
+    <div class="icon">📦</div>
+    <h2>iDepot | Yard Management</h2>
+    <p>กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานระบบบันทึกข้อมูลตู้คอนเทนเนอร์</p>
+
+    <div class="passcode-wrap">
+      <span class="field-icon">🔑</span>
+      <input type="password" id="passcodeInput" placeholder="รหัสผ่าน">
+      <button type="button" class="toggle-eye" id="toggleEye">👁</button>
+    </div>
+
+    <button class="btn btn-search" id="loginBtn">🔓 เข้าสู่ระบบ</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-footer">iDepot Yard Management System</div>
+  </div>
+</div>
+
+<div class="login-overlay hidden" id="nameOverlay">
+  <div class="yard-pattern"></div>
+  <div class="floating-crate crate-1"></div>
+  <div class="floating-crate crate-2"></div>
+  <div class="floating-crate crate-3"></div>
+  <div class="floating-crate crate-4"></div>
+
+  <div class="login-card">
+    <div class="login-badge">👤 ระบุตัวตนผู้ใช้งาน</div>
+    <div class="icon">🙋</div>
+    <h2>คุณคือใคร?</h2>
+    <p>กรอกชื่อของคุณ เพื่อให้ระบบบันทึกไว้ว่าใครเป็นคนคีย์ข้อมูลแต่ละรายการ</p>
+
+    <div class="passcode-wrap">
+      <span class="field-icon">🙍</span>
+      <input type="text" id="userNameInput" placeholder="ชื่อ-นามสกุล / ชื่อเล่น" style="letter-spacing:0.5px; font-family: inherit;">
+    </div>
+
+    <button class="btn btn-search" id="nameContinueBtn" style="margin-top:12px;">➡️ เข้าใช้งาน</button>
+    <div class="login-error" id="nameError"></div>
+    <div class="login-footer">ชื่อของคุณจะแสดงในรายการที่บันทึก</div>
+  </div>
+</div>
+
+<div class="app-content" id="appContent">
+
+<div class="header">
+  <div class="header-decor"></div>
+  <div class="brand">
+    <div class="icon">🌀</div>
+    <div>
+      <h1>iDepot&nbsp;|&nbsp;Yard<br>Management</h1>
+      <div class="user-badge" id="userBadge" style="display:none;">👤 <span id="userBadgeName"></span></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="logout-btn" id="homeBtn">🏠 เมนู</div>
+    <div class="logout-btn" id="logoutBtn">🔒 ล็อกเอาต์</div>
+  </div>
+</div>
+
+<div class="theme-bar">
+  <div class="theme-picker-wrap">
+    <div class="theme-toggle-btn" id="themeToggleBtn">🎨 ธีมสี</div>
+    <div class="theme-panel" id="themePanel">
+      <div class="theme-panel-item"><div class="theme-dot active" data-theme="amber" title="Amber"></div><span>Amber</span></div>
+      <div class="theme-panel-item"><div class="theme-dot" data-theme="ocean" title="Ocean"></div><span>Ocean</span></div>
+      <div class="theme-panel-item"><div class="theme-dot" data-theme="forest" title="Forest"></div><span>Forest</span></div>
+      <div class="theme-panel-item"><div class="theme-dot" data-theme="sunset" title="Sunset"></div><span>Sunset</span></div>
+      <div class="theme-panel-item"><div class="theme-dot" data-theme="vivid" title="Vivid"></div><span>Vivid</span></div>
+      <div class="theme-panel-item"><div class="theme-dot" data-theme="citrus" title="Citrus"></div><span>Citrus</span></div>
+      <div class="theme-panel-item"><div class="theme-dot" data-theme="grape" title="Grape"></div><span>Grape</span></div>
+      <div class="theme-panel-item"><div class="theme-dot" data-theme="lime" title="Lime"></div><span>Lime</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="home-menu" id="homeMenu">
+  <div class="home-menu-intro">
+    <div class="home-menu-eyebrow">YARD OPERATIONS</div>
+    <h2 id="homeGreeting">เลือกเมนูที่ต้องการใช้งาน</h2>
+    <p>จัดการข้อมูลตู้คอนเทนเนอร์ในลานได้จากที่เดียว</p>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card" data-goto="save">
+      <div class="menu-card-icon">📄</div>
+      <div class="menu-card-title">บันทึกข้อมูล</div>
+      <div class="menu-card-sub">เพิ่มตู้เข้าลาน / บันทึกตำแหน่ง</div>
+    </div>
+    <div class="menu-card" data-goto="search">
+      <div class="menu-card-icon">🔍</div>
+      <div class="menu-card-title">ค้นหาเบอร์ตู้</div>
+      <div class="menu-card-sub">ค้นหาตู้จากเบอร์คอนเทนเนอร์</div>
+    </div>
+    <div class="menu-card" data-goto="byDate">
+      <div class="menu-card-icon">📅</div>
+      <div class="menu-card-title">ดูตามวัน</div>
+      <div class="menu-card-sub">ย้อนดูข้อมูลรายวัน</div>
+    </div>
+    <div class="menu-card" data-goto="report">
+      <div class="menu-card-icon">📊</div>
+      <div class="menu-card-title">รายงาน</div>
+      <div class="menu-card-sub">สรุปข้อมูล + ดาวน์โหลด Excel</div>
+    </div>
+  </div>
+</div>
+
+<div class="app-screens" id="appScreens">
+
+<div class="tabs">
+  <div class="tab active" data-tab="save"><span class="tab-icon">📄</span><span>บันทึกข้อมูล</span></div>
+  <div class="tab" data-tab="search"><span class="tab-icon">🔍</span><span>ค้นหาเบอร์ตู้</span></div>
+  <div class="tab" data-tab="byDate"><span class="tab-icon">📅</span><span>ดูตามวัน</span></div>
+  <div class="tab" data-tab="report"><span class="tab-icon">📊</span><span>รายงาน</span></div>
+</div>
+
+<div class="container">
+
+  <!-- SAVE TAB -->
+  <div class="tab-panel active" id="panel-save">
+    <div class="page-title">CONTAINER INYARD</div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">ทั้งหมด</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🕒</div>
+        <div class="stat-num" id="statToday">0</div>
+        <div class="stat-label">วันนี้</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>CONTAINER NUMBER <span class="required">*</span></label>
+      <input type="text" id="containerNumber" placeholder="e.g. TCNU1234567" required>
+    </div>
+
+    <div class="field">
+      <label>SIZE / TYPE</label>
+      <select id="sizeType">
+        <option value="" disabled selected>เลือกขนาดตู้</option>
+        <option value="20GP">20GP</option>
+        <option value="40HC">40HC</option>
+        <option value="40GP">40GP</option>
+        <option value="45HC">45HC</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>GATE-IN DATE</label>
+      <input type="date" id="gateInDate">
+      <div class="live-clock" id="liveClock">🕒 เวลาที่จะบันทึก: <span id="liveClockValue">--:--:--</span></div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>ROW NUMBER <span class="required">*</span></label>
+        <input type="text" id="rowNumber" placeholder="Enter Row" required>
+      </div>
+      <div class="field">
+        <label>REMARK</label>
+        <input type="text" id="remark" placeholder="หมายเหตุ...">
+      </div>
+    </div>
+
+    <button class="btn btn-save" id="saveBtn">💾 บันทึกข้อมูล +</button>
+    <div class="status-msg" id="saveStatus"></div>
+
+    <hr class="divider">
+    <button class="btn btn-export" id="exportAllBtn">📊 ดาวน์โหลดเป็น Excel (ทั้งหมด)</button>
+    <div class="list-title">รายการล่าสุด</div>
+    <div id="recentList"><div class="empty-note">ยังไม่มีข้อมูล</div></div>
+  </div>
+
+  <!-- SEARCH TAB -->
+  <div class="tab-panel" id="panel-search">
+    <div class="search-hero">
+      <div class="search-hero-icon">🔍</div>
+      <div class="page-title" style="margin-bottom:4px;">ค้นหาเบอร์ตู้</div>
+      <p>พิมพ์เบอร์ตู้คอนเทนเนอร์ทั้งหมดหรือบางส่วน</p>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon-prefix">📦</span>
+      <input type="text" id="searchInput" placeholder="e.g. TCNU1234567">
+      <button class="search-go-btn" id="searchBtn" title="ค้นหา">🔍</button>
+    </div>
+
+    <div class="status-msg" id="searchStatus"></div>
+
+    <hr class="divider">
+    <button class="btn btn-export" id="exportSearchBtn">📊 ดาวน์โหลดผลค้นหาเป็น Excel</button>
+    <div class="results-summary">
+      <div class="list-title" style="margin-bottom:0;">ผลการค้นหา</div>
+      <div class="results-count" id="searchCount" style="display:none;"></div>
+    </div>
+    <div id="searchResults">
+      <div class="empty-illustration">
+        <span class="emoji">🚢</span>
+        <div class="empty-note">พิมพ์เบอร์ตู้แล้วกดค้นหา</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BY DATE TAB -->
+  <div class="tab-panel" id="panel-byDate">
+    <div class="page-title">ดูตามวัน</div>
+
+    <div class="field">
+      <label>เลือกวันที่</label>
+      <input type="date" id="dateFilter">
+    </div>
+
+    <hr class="divider">
+    <button class="btn btn-export" id="exportDateBtn">📊 ดาวน์โหลดวันนี้เป็น Excel</button>
+    <div class="list-title" id="dateListTitle">รายการของวันนี้</div>
+    <div id="dateResults"><div class="empty-note">เลือกวันที่เพื่อดูข้อมูล</div></div>
+  </div>
+
+  <!-- REPORT TAB -->
+  <div class="tab-panel" id="panel-report">
+    <div class="page-title">CONFIGURATION REPORT</div>
+
+    <div class="field">
+      <label>SIZE / TYPE</label>
+      <select id="reportSizeType">
+        <option value="ALL" selected>ALL</option>
+        <option value="20GP">20GP</option>
+        <option value="40HC">40HC</option>
+        <option value="40GP">40GP</option>
+        <option value="45HC">45HC</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>ผู้บันทึก</label>
+      <input type="text" id="reportUser" placeholder="เว้นว่าง = ทุกคน">
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>จากวันที่</label>
+        <input type="date" id="reportFrom">
+      </div>
+      <div class="field">
+        <label>ถึงวันที่</label>
+        <input type="date" id="reportTo">
+      </div>
+    </div>
+
+    <button class="btn btn-search" id="runReportBtn">📊 ดึงรายงาน +</button>
+    <div class="status-msg" id="reportStatus"></div>
+
+    <hr class="divider">
+    <button class="btn btn-export" id="exportReportBtn">📥 ดาวน์โหลดรายงานเป็น Excel</button>
+    <div class="list-title" id="reportListTitle">ผลรายงาน</div>
+    <div id="reportResults"><div class="empty-note">กด "ดึงรายงาน" เพื่อแสดงข้อมูล</div></div>
+  </div>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+  const todayStr = new Date().toISOString().slice(0, 10);
+  document.getElementById('gateInDate').value = todayStr;
+  document.getElementById('dateFilter').value = todayStr;
+  const fifteenDaysAgo = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  document.getElementById('reportFrom').value = fifteenDaysAgo;
+  document.getElementById('reportTo').value = todayStr;
+
+  // ---- Live clock (shows the time that will be stamped on save) ----
+  function tickLiveClock() {
+    const el = document.getElementById('liveClockValue');
+    if (!el) return;
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  }
+  tickLiveClock();
+  setInterval(tickLiveClock, 1000);
+
+  // ---- Theme switching ----
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themePanel = document.getElementById('themePanel');
+  themeToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    themePanel.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!themePanel.contains(e.target) && e.target !== themeToggleBtn) {
+      themePanel.classList.remove('open');
+    }
+  });
+
+  function applyTheme(theme) {
+    document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+    const activeDot = document.querySelector(`.theme-dot[data-theme="${theme}"]`);
+    if (activeDot) activeDot.classList.add('active');
+    if (theme === 'amber') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  }
+
+  document.querySelectorAll('.theme-panel-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dot = item.querySelector('.theme-dot');
+      if (!dot) return;
+      applyTheme(dot.dataset.theme);
+      setTimeout(() => themePanel.classList.remove('open'), 250);
+    });
+  });
+
+  // ---- Login gate ----
+  const PASSCODE = '4A2026'; // เปลี่ยนรหัสผ่านตรงนี้ได้
+  const loginOverlay = document.getElementById('loginOverlay');
+  const nameOverlay = document.getElementById('nameOverlay');
+  const appContent = document.getElementById('appContent');
+  const homeMenu = document.getElementById('homeMenu');
+  const appScreens = document.getElementById('appScreens');
+  const passcodeInput = document.getElementById('passcodeInput');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginError = document.getElementById('loginError');
+  const userNameInput = document.getElementById('userNameInput');
+  const nameContinueBtn = document.getElementById('nameContinueBtn');
+  const nameError = document.getElementById('nameError');
+
+  let currentUser = '';
+
+  function showHomeMenu() {
+    appScreens.classList.remove('visible');
+    homeMenu.classList.add('visible');
+  }
+  function goToTab(tabName) {
+    homeMenu.classList.remove('visible');
+    appScreens.classList.add('visible');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+    document.getElementById('panel-' + tabName).classList.add('active');
+    if (tabName === 'save') refreshRecent();
+    if (tabName === 'byDate') refreshByDate();
+    if (tabName === 'report') runReport();
+  }
+
+  function tryLogin() {
+    if (passcodeInput.value === PASSCODE) {
+      loginOverlay.classList.add('hidden');
+      nameOverlay.classList.remove('hidden');
+      loginError.textContent = '';
+      passcodeInput.value = '';
+      setTimeout(() => userNameInput.focus(), 100);
+    } else {
+      loginError.textContent = 'รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง';
+      loginError.classList.remove('shake');
+      void loginError.offsetWidth;
+      loginError.classList.add('shake');
+      passcodeInput.value = '';
+      passcodeInput.focus();
+    }
+  }
+  loginBtn.addEventListener('click', tryLogin);
+  passcodeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryLogin();
+  });
+  passcodeInput.focus();
+
+  document.getElementById('toggleEye').addEventListener('click', () => {
+    const eyeBtn = document.getElementById('toggleEye');
+    if (passcodeInput.type === 'password') {
+      passcodeInput.type = 'text';
+      eyeBtn.textContent = '🙈';
+    } else {
+      passcodeInput.type = 'password';
+      eyeBtn.textContent = '👁';
+    }
+  });
+
+  function tryContinueWithName() {
+    const name = userNameInput.value.trim();
+    if (!name) {
+      nameError.textContent = 'กรุณากรอกชื่อของคุณก่อนเข้าใช้งาน';
+      nameError.classList.remove('shake');
+      void nameError.offsetWidth;
+      nameError.classList.add('shake');
+      userNameInput.focus();
+      return;
+    }
+    currentUser = name;
+    document.getElementById('userBadgeName').textContent = currentUser;
+    document.getElementById('userBadge').style.display = 'inline-flex';
+    document.getElementById('homeGreeting').textContent = `สวัสดี, ${currentUser} 👋`;
+    nameOverlay.classList.add('hidden');
+    appContent.classList.add('visible');
+    showHomeMenu();
+    refreshRecent();
+    userNameInput.value = '';
+    nameError.textContent = '';
+  }
+  nameContinueBtn.addEventListener('click', tryContinueWithName);
+  userNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryContinueWithName();
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    appContent.classList.remove('visible');
+    currentUser = '';
+    document.getElementById('userBadge').style.display = 'none';
+    loginOverlay.classList.remove('hidden');
+    nameOverlay.classList.add('hidden');
+    passcodeInput.focus();
+  });
+
+  document.getElementById('homeBtn').addEventListener('click', showHomeMenu);
+
+  document.querySelectorAll('.menu-card').forEach(card => {
+    card.addEventListener('click', () => goToTab(card.dataset.goto));
+  });
+
+  // ---- Tab switching ----
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'save') refreshRecent();
+      if (tab.dataset.tab === 'byDate') refreshByDate();
+      if (tab.dataset.tab === 'report') runReport();
+    });
+  });
+
+  function showStatus(el, text, isError) {
+    el.textContent = text;
+    el.style.color = isError ? '#e0483f' : '#1f9d63';
+    el.classList.remove('success-pop');
+    if (!isError) {
+      void el.offsetWidth;
+      el.classList.add('success-pop');
+    }
+    setTimeout(() => { el.textContent = ''; el.classList.remove('success-pop'); }, 3000);
+  }
+
+  async function getAllEntries() {
+    try {
+      const listResult = await window.storage.list('container:', true);
+      if (!listResult || !listResult.keys || listResult.keys.length === 0) return [];
+      const entries = [];
+      for (const key of listResult.keys) {
+        try {
+          const res = await window.storage.get(key, true);
+          if (res && res.value) entries.push(JSON.parse(res.value));
+        } catch (e) {}
+      }
+      entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return entries;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function formatTime(ts) {
+    if (!ts) return '-';
+    const d = new Date(ts);
+    return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  function recordCardHtml(e) {
+    return `<div class="record-card">
+      <div class="cn">${e.containerNumber || ''}</div>
+      <div class="record-row"><span>Size / Type</span><span>${e.sizeType || '-'}</span></div>
+      <div class="record-row"><span>Gate-In Date</span><span>${e.gateInDate || '-'}</span></div>
+      <div class="record-row"><span>Row Number</span><span>${e.rowNumber || '-'}</span></div>
+      <div class="record-row"><span>Remark</span><span>${e.remark || '-'}</span></div>
+      <div class="record-row"><span>เวลาคีย์ข้อมูล</span><span>${formatTime(e.createdAt)}</span></div>
+      <div class="record-row"><span>บันทึกโดย</span><span>${e.recordedBy || 'ไม่ระบุ'}</span></div>
+    </div>`;
+  }
+
+  // ---- Save tab ----
+  async function refreshRecent() {
+    const entries = await getAllEntries();
+    const recentList = document.getElementById('recentList');
+    document.getElementById('statTotal').textContent = entries.length;
+    document.getElementById('statToday').textContent = entries.filter(e => e.gateInDate === todayStr).length;
+    if (!entries.length) {
+      recentList.innerHTML = '<div class="empty-note">ยังไม่มีข้อมูล</div>';
+      return;
+    }
+    recentList.innerHTML = entries.slice(0, 5).map(recordCardHtml).join('');
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const containerNumber = document.getElementById('containerNumber').value.trim().toUpperCase();
+    const rowNumber = document.getElementById('rowNumber').value.trim();
+    const statusEl = document.getElementById('saveStatus');
+    if (!containerNumber || !rowNumber) {
+      showStatus(statusEl, 'กรุณากรอกเบอร์ตู้และเลขแถว', true);
+      return;
+    }
+    const entry = {
+      containerNumber,
+      sizeType: document.getElementById('sizeType').value,
+      gateInDate: document.getElementById('gateInDate').value || todayStr,
+      rowNumber,
+      remark: document.getElementById('remark').value.trim(),
+      recordedBy: currentUser || 'ไม่ระบุ',
+      createdAt: Date.now()
+    };
+    const key = 'container:' + entry.createdAt + '_' + Math.random().toString(36).slice(2, 8);
+    try {
+      const result = await window.storage.set(key, JSON.stringify(entry), true);
+      if (!result) throw new Error('save failed');
+      showStatus(statusEl, 'บันทึกข้อมูลเรียบร้อย ✓', false);
+      document.getElementById('containerNumber').value = '';
+      document.getElementById('sizeType').value = '';
+      document.getElementById('rowNumber').value = '';
+      document.getElementById('remark').value = '';
+      await refreshRecent();
+    } catch (e) {
+      showStatus(statusEl, 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', true);
+    }
+  });
+
+  // ---- Search tab ----
+  async function runSearch() {
+    const q = document.getElementById('searchInput').value.trim().toUpperCase();
+    const resultsEl = document.getElementById('searchResults');
+    const statusEl = document.getElementById('searchStatus');
+    const countEl = document.getElementById('searchCount');
+    if (!q) {
+      showStatus(statusEl, 'กรุณากรอกเบอร์ตู้ที่ต้องการค้นหา', true);
+      return;
+    }
+    const entries = await getAllEntries();
+    const matches = entries.filter(e => (e.containerNumber || '').includes(q));
+    if (!matches.length) {
+      countEl.style.display = 'none';
+      resultsEl.innerHTML = '<div class="empty-illustration"><span class="emoji">🔎</span><div class="empty-note">ไม่พบข้อมูลตู้นี้</div></div>';
+      return;
+    }
+    countEl.style.display = 'inline-block';
+    countEl.textContent = `พบ ${matches.length} รายการ`;
+    resultsEl.innerHTML = matches.map(recordCardHtml).join('');
+  }
+  document.getElementById('searchBtn').addEventListener('click', runSearch);
+  document.getElementById('searchInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') runSearch();
+  });
+
+  // ---- By date tab ----
+  async function refreshByDate() {
+    const date = document.getElementById('dateFilter').value;
+    const resultsEl = document.getElementById('dateResults');
+    const titleEl = document.getElementById('dateListTitle');
+    if (!date) {
+      resultsEl.innerHTML = '<div class="empty-note">เลือกวันที่เพื่อดูข้อมูล</div>';
+      return;
+    }
+    titleEl.textContent = 'รายการวันที่ ' + date;
+    const entries = await getAllEntries();
+    const matches = entries.filter(e => e.gateInDate === date);
+    if (!matches.length) {
+      resultsEl.innerHTML = '<div class="empty-note">ไม่มีข้อมูลของวันนี้</div>';
+      return;
+    }
+    resultsEl.innerHTML = matches.map(recordCardHtml).join('');
+  }
+  document.getElementById('dateFilter').addEventListener('change', refreshByDate);
+
+  // ---- Excel export ----
+  async function exportToExcel(entries, filenamePrefix) {
+    if (!entries.length) return false;
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'iDepot Yard Management';
+    const ws = wb.addWorksheet('Container Yard Log', {
+      views: [{ state: 'frozen', ySplit: 1 }]
+    });
+
+    ws.columns = [
+      { header: 'ลำดับ', key: 'no', width: 8 },
+      { header: 'เบอร์ตู้ (Container Number)', key: 'containerNumber', width: 24 },
+      { header: 'Size / Type', key: 'sizeType', width: 13 },
+      { header: 'Gate-In Date', key: 'gateInDate', width: 15 },
+      { header: 'Row Number', key: 'rowNumber', width: 13 },
+      { header: 'Remark', key: 'remark', width: 32 },
+      { header: 'เวลาคีย์ข้อมูล', key: 'keyTime', width: 15 },
+      { header: 'บันทึกโดย', key: 'recordedBy', width: 20 }
+    ];
+
+    entries.forEach((e, idx) => {
+      ws.addRow({
+        no: idx + 1,
+        containerNumber: e.containerNumber || '',
+        sizeType: e.sizeType || '',
+        gateInDate: e.gateInDate || '',
+        rowNumber: e.rowNumber || '',
+        remark: e.remark || '',
+        keyTime: formatTime(e.createdAt),
+        recordedBy: e.recordedBy || 'ไม่ระบุ'
+      });
+    });
+
+    // --- Header row styling (green) ---
+    const headerRow = ws.getRow(1);
+    headerRow.height = 24;
+    headerRow.eachCell(cell => {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F9D63' } };
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FF16814F' } },
+        bottom: { style: 'thin', color: { argb: 'FF16814F' } },
+        left: { style: 'thin', color: { argb: 'FF16814F' } },
+        right: { style: 'thin', color: { argb: 'FF16814F' } }
+      };
+    });
+
+    // --- Data rows: borders + alternating band colors ---
+    for (let i = 2; i <= ws.rowCount; i++) {
+      const row = ws.getRow(i);
+      row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FFE3E3E3' } },
+          bottom: { style: 'thin', color: { argb: 'FFE3E3E3' } },
+          left: { style: 'thin', color: { argb: 'FFE3E3E3' } },
+          right: { style: 'thin', color: { argb: 'FFE3E3E3' } }
+        };
+        cell.alignment = colNumber === 1
+          ? { vertical: 'middle', horizontal: 'center' }
+          : { vertical: 'middle' };
+        if (i % 2 === 0) {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3FBF6' } };
+        }
+      });
+    }
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/octet-stream' });
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${filenamePrefix}_${dateStr}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    return true;
+  }
+
+  document.getElementById('exportAllBtn').addEventListener('click', async () => {
+    const statusEl = document.getElementById('saveStatus');
+    const entries = await getAllEntries();
+    if (await exportToExcel(entries, 'container_yard_log_all')) {
+      showStatus(statusEl, 'ดาวน์โหลดไฟล์ Excel แล้ว ✓', false);
+    } else {
+      showStatus(statusEl, 'ยังไม่มีข้อมูลให้ดาวน์โหลด', true);
+    }
+  });
+
+  document.getElementById('exportSearchBtn').addEventListener('click', async () => {
+    const statusEl = document.getElementById('searchStatus');
+    const q = document.getElementById('searchInput').value.trim().toUpperCase();
+    const entries = await getAllEntries();
+    const matches = q ? entries.filter(e => (e.containerNumber || '').includes(q)) : entries;
+    if (await exportToExcel(matches, 'container_search_result')) {
+      showStatus(statusEl, 'ดาวน์โหลดไฟล์ Excel แล้ว ✓', false);
+    } else {
+      showStatus(statusEl, 'ไม่มีผลการค้นหาให้ดาวน์โหลด', true);
+    }
+  });
+
+  document.getElementById('exportDateBtn').addEventListener('click', async () => {
+    const date = document.getElementById('dateFilter').value;
+    const entries = await getAllEntries();
+    const matches = date ? entries.filter(e => e.gateInDate === date) : entries;
+    await exportToExcel(matches, `container_yard_${date || 'all'}`);
+  });
+
+  // ---- Report tab ----
+  let lastReportResults = [];
+
+  async function runReport() {
+    const statusEl = document.getElementById('reportStatus');
+    const resultsEl = document.getElementById('reportResults');
+    const titleEl = document.getElementById('reportListTitle');
+    const sizeType = document.getElementById('reportSizeType').value;
+    const from = document.getElementById('reportFrom').value;
+    const to = document.getElementById('reportTo').value;
+    const userFilter = document.getElementById('reportUser').value.trim().toLowerCase();
+
+    const entries = await getAllEntries();
+    let matches = entries.filter(e => {
+      const d = e.gateInDate || '';
+      if (from && d < from) return false;
+      if (to && d > to) return false;
+      return true;
+    });
+    if (sizeType !== 'ALL') {
+      matches = matches.filter(e => e.sizeType === sizeType);
+    }
+    if (userFilter) {
+      matches = matches.filter(e => (e.recordedBy || '').toLowerCase().includes(userFilter));
+    }
+    matches.sort((a, b) => (a.gateInDate || '').localeCompare(b.gateInDate || ''));
+    lastReportResults = matches;
+
+    titleEl.textContent = `ผลรายงาน (${from || '...'} ถึง ${to || '...'}) — พบ ${matches.length} รายการ`;
+    if (!matches.length) {
+      resultsEl.innerHTML = '<div class="empty-note">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</div>';
+    } else {
+      resultsEl.innerHTML = matches.map(recordCardHtml).join('');
+    }
+    showStatus(statusEl, `ดึงรายงานสำเร็จ พบ ${matches.length} รายการ`, false);
+  }
+
+  document.getElementById('runReportBtn').addEventListener('click', runReport);
+
+  document.getElementById('exportReportBtn').addEventListener('click', async () => {
+    const statusEl = document.getElementById('reportStatus');
+    if (!lastReportResults.length) {
+      await runReport();
+    }
+    const from = document.getElementById('reportFrom').value;
+    const to = document.getElementById('reportTo').value;
+    if (await exportToExcel(lastReportResults, `container_report_${from}_to_${to}`)) {
+      showStatus(statusEl, 'ดาวน์โหลดรายงาน Excel แล้ว ✓', false);
+    } else {
+      showStatus(statusEl, 'ไม่มีข้อมูลให้ดาวน์โหลด', true);
+    }
+  });
+
+  // init
+  refreshRecent();
+</script>
+
+</body>
+</html>
